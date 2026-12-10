@@ -1,0 +1,28 @@
+{
+  "name": "ruet-common-room",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RUET Common Room — Student community platform for Rajshahi University of Engineering & Technology",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n \"API,WEB\" -c \"blue,green\" \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "npm run dev --workspace=api",
+    "dev:web": "npm run dev --workspace=web",
+    "build": "npm run build --workspace=@ruet/shared && npm run build --workspace=api && npm run build --workspace=web",
+    "build:shared": "npm run build --workspace=@ruet/shared",
+    "build:api": "npm run build --workspace=api",
+    "build:web": "npm run build --workspace=web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspace=api",
+    "migrate:dev-passwords": "npm run migrate:dev-passwords --workspace=api",
+    "clean": "rimraf apps/api/dist apps/web/.next packages/shared/dist"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "rimraf": "^6.0.1"
+  }
+}
