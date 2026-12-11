@@ -8,8 +8,7 @@ import { getChatSocket } from '../lib/socket';
 import { ConfirmDialog } from './ConfirmDialog';
 import { useAuth } from '../context/AuthContext';
 import { resolveMediaUrl } from '../lib/media';
-
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+import { API_BASE } from '../lib/api';
 
 function formatRelativeTime(dateString: string): string {
   if (!dateString) return '';

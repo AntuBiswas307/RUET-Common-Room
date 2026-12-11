@@ -5,6 +5,8 @@ import {
   isLatestAuthGeneration,
   shouldSuppressAuthCheck,
 } from '../src/lib/authSession';
+import { getApiBase } from '../src/lib/api';
+import { resolveMediaUrl } from '../src/lib/media';
 
 const mockUser: UserProfile = {
   id: '65e000000000000000000001',
@@ -93,6 +95,40 @@ describe('Frontend Auth Session Helpers', () => {
           nowMs: 1000,
         })
       ).toBe(false);
+    });
+  });
+
+  describe('Same-Origin Proxy API & Media URL Helpers', () => {
+    it('defaults getApiBase() to /api when NEXT_PUBLIC_API_URL is unset or /api', () => {
+      const prev = process.env.NEXT_PUBLIC_API_URL;
+      try {
+        delete process.env.NEXT_PUBLIC_API_URL;
+        expect(getApiBase()).toBe('/api');
+        process.env.NEXT_PUBLIC_API_URL = '/api/';
+        expect(getApiBase()).toBe('/api');
+      } finally {
+        if (prev !== undefined) process.env.NEXT_PUBLIC_API_URL = prev;
+        else delete process.env.NEXT_PUBLIC_API_URL;
+      }
+    });
+
+    it('rewrites localhost and backend-domain /api/media/file URLs to same-origin /api while keeping external URLs', () => {
+      const prev = process.env.NEXT_PUBLIC_API_URL;
+      try {
+        process.env.NEXT_PUBLIC_API_URL = '/api';
+        expect(
+          resolveMediaUrl('http://localhost:4000/api/media/file?pathname=ruet-common-room%2Fposts%2Fa.png')
+        ).toBe('/api/media/file?pathname=ruet-common-room%2Fposts%2Fa.png');
+        expect(
+          resolveMediaUrl('https://ruet-common-room.onrender.com/api/media/file?pathname=ruet-common-room%2Favatars%2Fb.png')
+        ).toBe('/api/media/file?pathname=ruet-common-room%2Favatars%2Fb.png');
+        expect(resolveMediaUrl('https://lh3.googleusercontent.com/a/avatar123')).toBe(
+          'https://lh3.googleusercontent.com/a/avatar123'
+        );
+      } finally {
+        if (prev !== undefined) process.env.NEXT_PUBLIC_API_URL = prev;
+        else delete process.env.NEXT_PUBLIC_API_URL;
+      }
     });
   });
 });

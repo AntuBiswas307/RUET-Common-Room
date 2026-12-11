@@ -12,9 +12,35 @@ export interface JwtPayload {
   id: string;
   email: string;
   role: UserRole;
+  tokenType?: 'socket';
 }
 
 export const AUTH_COOKIE_NAME = 'ruet_session';
+export const SOCKET_TOKEN_TTL_SECONDS = 300;
+
+/**
+ * Issues a short-lived, scope-restricted token for Socket.IO handshake auth only.
+ * Cannot be used to authenticate REST requests via requireAuth.
+ */
+export function issueSocketToken(user: { id: string; email: string; role: UserRole }): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new AppError(
+      'Authentication service is unconfigured. JWT_SECRET is required.',
+      500,
+      'AUTH_UNCONFIGURED'
+    );
+  }
+
+  const payload: JwtPayload = {
+    id: user.id,
+    email: user.email,
+    role: user.role,
+    tokenType: 'socket',
+  };
+
+  return jwt.sign(payload, secret, { expiresIn: SOCKET_TOKEN_TTL_SECONDS });
+}
 
 /**
  * Returns secure cookie settings based on environment.
@@ -74,6 +100,12 @@ export async function requireAuth(
 
   try {
     const decoded = jwt.verify(token, secret) as JwtPayload;
+
+    if (decoded.tokenType === 'socket') {
+      return next(
+        new AppError('Socket tokens cannot authenticate HTTP requests.', 401, 'INVALID_TOKEN')
+      );
+    }
 
     const user = await User.findById(decoded.id).select('-__v');
     if (!user) {

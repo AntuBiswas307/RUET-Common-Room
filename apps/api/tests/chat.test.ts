@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
-import { app } from '../src/index';
+import { io as createSocketClient } from 'socket.io-client';
+import { app, server } from '../src/index';
 import { connectDatabase, disconnectDatabase } from '../src/config/database';
 import { User, IUser } from '../src/models/User';
 import { Conversation, IConversation } from '../src/models/Conversation';
@@ -392,6 +393,70 @@ describe('Real-Time Student Messaging API — 1-to-1 Chat & Security', () => {
       expect(decoded.id).toBe(userA._id.toString());
       expect(decoded.email).toBe(userA.email);
       expect(decoded.role).toBe('student');
+    });
+
+    it('should authenticate a Socket.IO connection via handshake auth.token from /api/auth/socket-token without cookies', async () => {
+      const tokenRes = await request(app)
+        .get('/api/auth/socket-token')
+        .set('Cookie', cookieA);
+      expect(tokenRes.status).toBe(200);
+      const socketToken = tokenRes.body.data.token as string;
+
+      await new Promise<void>((resolve) => {
+        server.listen(0, () => resolve());
+      });
+
+      const address = server.address() as { port: number };
+      const url = `http://127.0.0.1:${address.port}`;
+
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const client = createSocketClient(url, {
+            transports: ['websocket'],
+            auth: { token: socketToken },
+            reconnection: false,
+          });
+          const timer = setTimeout(() => {
+            client.disconnect();
+            reject(new Error('Socket connection timed out'));
+          }, 5000);
+
+          client.on('connect', () => {
+            clearTimeout(timer);
+            client.disconnect();
+            resolve();
+          });
+          client.on('connect_error', (err) => {
+            clearTimeout(timer);
+            client.disconnect();
+            reject(err);
+          });
+        });
+
+        await new Promise<void>((resolve, reject) => {
+          const badClient = createSocketClient(url, {
+            transports: ['websocket'],
+            reconnection: false,
+          });
+          const timer = setTimeout(() => {
+            badClient.disconnect();
+            reject(new Error('Expected connect_error for unauthenticated socket'));
+          }, 5000);
+
+          badClient.on('connect', () => {
+            clearTimeout(timer);
+            badClient.disconnect();
+            reject(new Error('Unauthenticated socket should not connect'));
+          });
+          badClient.on('connect_error', () => {
+            clearTimeout(timer);
+            badClient.disconnect();
+            resolve();
+          });
+        });
+      } finally {
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+      }
     });
   });
 });

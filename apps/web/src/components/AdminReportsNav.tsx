@@ -4,8 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ShieldAlert } from 'lucide-react';
 import { getChatSocket } from '../lib/socket';
-
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+import { API_BASE } from '../lib/api';
 
 export function AdminReportsNav({ userRole }: { userRole?: string }) {
   const [pendingCount, setPendingCount] = useState<number>(0);

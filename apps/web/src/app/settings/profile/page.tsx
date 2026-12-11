@@ -9,8 +9,8 @@ import { UserProfile, checkPasswordRules } from '@ruet/shared';
 import { useAuth } from '../../../context/AuthContext';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { resolveMediaUrl } from '../../../lib/media';
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+import { API_BASE } from '../../../lib/api';
+import { resetChatSocket } from '../../../lib/socket';
 
 export default function ProfileSettingsPage() {
   const router = useRouter();
@@ -393,6 +393,7 @@ export default function ProfileSettingsPage() {
 
       setShowDeleteModal(false);
       setGlobalUser(null);
+      resetChatSocket();
       showAuthNotice({
         title: 'Account permanently deleted.',
         description: 'Your RUET Common Room account and personal data have been permanently deleted.',

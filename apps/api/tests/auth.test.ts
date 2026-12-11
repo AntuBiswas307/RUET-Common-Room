@@ -255,5 +255,30 @@ describe('Authentication API — Email OTP & Session', () => {
         process.env.NODE_ENV = prevNodeEnv;
       }
     });
+
+    it('GET /api/auth/socket-token should require authentication and reject unauthenticated callers', async () => {
+      const res = await request(app).get('/api/auth/socket-token');
+      expect(res.status).toBe(401);
+      expect(res.body.error.code).toBe('UNAUTHENTICATED');
+    });
+
+    it('GET /api/auth/socket-token should issue a short-lived socket token that cannot authenticate REST endpoints', async () => {
+      const res = await request(app)
+        .get('/api/auth/socket-token')
+        .set('Cookie', [authCookie]);
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(typeof res.body.data?.token).toBe('string');
+      expect(res.body.data?.expiresInSeconds).toBe(300);
+      expect(res.headers['cache-control']).toContain('no-store');
+
+      // Socket token must NOT be accepted by REST requireAuth Bearer authentication
+      const meRes = await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', `Bearer ${res.body.data.token}`);
+      expect(meRes.status).toBe(401);
+      expect(meRes.body.error.code).toBe('INVALID_TOKEN');
+    });
   });
 });

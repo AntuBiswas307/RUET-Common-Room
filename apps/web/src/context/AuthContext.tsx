@@ -9,8 +9,8 @@ import {
   isLatestAuthGeneration,
   shouldSuppressAuthCheck,
 } from '../lib/authSession';
-
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+import { API_BASE } from '../lib/api';
+import { resetChatSocket } from '../lib/socket';
 
 export interface AuthNotice {
   title: string;
@@ -184,6 +184,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     userRef.current = null;
     setUserState(null);
     setLoading(false);
+    resetChatSocket();
 
     try {
       await fetch(`${API_BASE}/auth/logout`, {

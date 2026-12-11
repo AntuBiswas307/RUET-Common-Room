@@ -41,8 +41,7 @@ import { useAuth } from '../../context/AuthContext';
 import { ReportModal } from '../../components/ReportModal';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { resolveMediaUrl } from '../../lib/media';
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+import { API_BASE } from '../../lib/api';
 
 function renderCategoryIcon(slug: string, size = 16) {
   switch (slug) {

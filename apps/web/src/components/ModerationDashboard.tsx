@@ -6,8 +6,7 @@ import { Shield, ShieldAlert, CheckCircle2, AlertTriangle, Trash2, Check, X } fr
 import { useAuth } from '../context/AuthContext';
 import { resolveMediaUrl } from '../lib/media';
 import { getChatSocket } from '../lib/socket';
-
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+import { API_BASE } from '../lib/api';
 
 const REASON_LABELS: Record<string, string> = {
   harassment_bullying: 'Harassment or bullying',

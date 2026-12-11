@@ -21,7 +21,7 @@ export function getIO(): Server {
 }
 
 export function initSocketIO(httpServer: HttpServer): Server {
-  const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+  const clientUrl = (process.env.CLIENT_URL || 'http://localhost:3000').trim().replace(/\/+$/, '');
 
   const io = new Server(httpServer, {
     cors: {

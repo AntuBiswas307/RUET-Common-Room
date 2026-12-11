@@ -1,22 +1,29 @@
-const RAW_API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').trim().replace(/\/+$/, '');
-const RAW_SOCKET_URL = (process.env.NEXT_PUBLIC_SOCKET_URL || '').trim().replace(/\/+$/, '');
+import { getApiBase } from './api';
 
 /**
- * Resolves the active backend origin (`https://...` in production, `http://localhost:4000` locally).
+ * Resolves the active origin for media proxy URLs so uploads and image reads stay same-origin
+ * when using the `/api` proxy, while producing full URLs in the browser for schema checks.
  */
-export function getBackendOrigin(): string {
-  if (RAW_SOCKET_URL) {
-    return RAW_SOCKET_URL.replace(/\/api$/, '');
+export function getMediaOrigin(): string {
+  const apiBase = getApiBase();
+  if (/^https?:\/\//i.test(apiBase)) {
+    return apiBase.replace(/\/api$/, '');
   }
-  return RAW_API_URL.replace(/\/api$/, '');
+
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return window.location.origin;
+  }
+
+  return '';
 }
 
 /**
- * Normalizes `/api/media/file` proxy URLs so both fresh uploads and any legacy records stored
- * with `http://localhost:4000` or relative paths resolve against the deployed backend origin.
+ * Normalizes `/api/media/file` proxy URLs (whether relative, legacy `localhost:4000`, or direct
+ * backend-domain URLs) onto the active same-origin `/api` base while leaving external URLs
+ * (e.g. Google avatars) and static assets untouched.
  */
 export function resolveMediaUrl(url?: string | null, pathname?: string | null): string {
-  const origin = getBackendOrigin();
+  const origin = getMediaOrigin();
   const trimmedUrl = (url || '').trim();
   const trimmedPath = (pathname || '').trim();
 
@@ -31,10 +38,7 @@ export function resolveMediaUrl(url?: string | null, pathname?: string | null): 
   if (trimmedUrl) {
     try {
       const parsed = new URL(trimmedUrl);
-      if (
-        parsed.pathname === '/api/media/file' &&
-        (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
-      ) {
+      if (parsed.pathname === '/api/media/file') {
         return `${origin}${parsed.pathname}${parsed.search}`;
       }
       return trimmedUrl;

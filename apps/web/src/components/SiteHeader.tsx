@@ -10,6 +10,7 @@ import { AdminReportsNav } from './AdminReportsNav';
 import { ThemeToggle } from './ThemeToggle';
 import { getChatSocket } from '../lib/socket';
 import { resolveMediaUrl } from '../lib/media';
+import { API_BASE } from '../lib/api';
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -32,8 +33,6 @@ export function SiteHeader() {
       setUnreadMessages(0);
       return;
     }
-
-    const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 
     const fetchUnreadCount = async () => {
       try {

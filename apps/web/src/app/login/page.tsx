@@ -6,11 +6,10 @@ import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 import { isValidRuetEmail } from '@ruet/shared';
 import { useAuth } from '../../context/AuthContext';
+import { API_BASE } from '../../lib/api';
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
-const BACKEND_HOST = (process.env.NEXT_PUBLIC_SOCKET_URL || API_BASE.replace(/\/api$/, '')).replace(/\/$/, '');
-// Guarantees destination resolves to <BACKEND_HOST>/api/auth/google with no duplicated /api
-const GOOGLE_AUTH_URL = `${BACKEND_HOST}/api/auth/google`;
+// Route Google OAuth initiation through the same-origin proxy (`/api/auth/google`)
+const GOOGLE_AUTH_URL = `${API_BASE}/auth/google`;
 
 function LoginForm() {
   const router = useRouter();

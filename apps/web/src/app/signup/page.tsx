@@ -5,8 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Eye, EyeOff, Check, Circle } from 'lucide-react';
 import { isValidRuetEmail, checkPasswordRules } from '@ruet/shared';
-
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+import { API_BASE } from '../../lib/api';
 
 function SignupForm() {
   const router = useRouter();

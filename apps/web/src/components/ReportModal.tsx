@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { Flag, X, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { REPORT_REASONS, ReportReason } from '@ruet/shared';
 import { useAuth } from '../context/AuthContext';
-
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+import { API_BASE } from '../lib/api';
 
 const REASON_LABELS: Record<string, string> = {
   harassment_bullying: 'Harassment or bullying',

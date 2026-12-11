@@ -7,8 +7,7 @@ import { MessageSquare, Check, CheckCheck } from 'lucide-react';
 import { ChatMessageItem, ConversationItem, AuthorSummary, UserProfile, CONTENT_LIMITS } from '@ruet/shared';
 import { getChatSocket } from '../../../lib/socket';
 import { resolveMediaUrl } from '../../../lib/media';
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+import { API_BASE } from '../../../lib/api';
 
 function formatMessageTime(timestamp: string): string {
   if (!timestamp) return '';

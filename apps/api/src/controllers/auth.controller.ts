@@ -18,12 +18,19 @@ import {
   deleteNotificationsForComments,
 } from '../services/notification.service';
 import { generateGoogleAuthUrl, exchangeCodeAndVerifyGoogleUser } from '../services/oauth';
-import { AUTH_COOKIE_NAME, getAuthCookieOptions, getClearAuthCookieOptions, AuthRequest } from '../middleware/auth';
+import {
+  AUTH_COOKIE_NAME,
+  SOCKET_TOKEN_TTL_SECONDS,
+  getAuthCookieOptions,
+  getClearAuthCookieOptions,
+  issueSocketToken,
+  AuthRequest,
+} from '../middleware/auth';
 import { AppError } from '../middleware/errorHandler';
 import { extractMediaBlobPathname } from './profile.controller';
 import { OTP_CONFIG, normalizeRuetEmail, isValidRuetEmail, USER_ROLES, checkPasswordRules } from '@ruet/shared';
 
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:3000';
+const CLIENT_URL = (process.env.CLIENT_URL || 'http://localhost:3000').trim().replace(/\/+$/, '');
 
 /**
  * Request a 4-digit verification code to university student email.
@@ -712,7 +719,12 @@ export async function handleGoogleCallback(
   };
 
   const storedState = req.cookies?.ruet_oauth_state;
-  res.clearCookie('ruet_oauth_state', { path: '/' });
+  res.clearCookie('ruet_oauth_state', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+  });
 
   // Handle OAuth provider error or cancellation
   if (oauthError) {
@@ -1393,4 +1405,33 @@ export function logout(_req: Request, res: Response): void {
     success: true,
     message: 'Signed out successfully.',
   });
+}
+
+/**
+ * Issues a short-lived socket authentication token for cross-origin WebSocket handshakes
+ * when HTTP API cookies live on the same-origin frontend proxy.
+ */
+export function getSocketToken(req: AuthRequest, res: Response, next: NextFunction): void {
+  try {
+    if (!req.user) {
+      throw new AppError('Authentication required.', 401, 'UNAUTHENTICATED');
+    }
+
+    const token = issueSocketToken({
+      id: req.user._id.toString(),
+      email: req.user.email,
+      role: req.user.role,
+    });
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.status(200).json({
+      success: true,
+      data: {
+        token,
+        expiresInSeconds: SOCKET_TOKEN_TTL_SECONDS,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
 }

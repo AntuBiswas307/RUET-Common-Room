@@ -10,6 +10,7 @@ import {
   initiateGoogleAuth,
   handleGoogleCallback,
   getCurrentUser,
+  getSocketToken,
   logout,
   loginWithPassword,
   setPassword,
@@ -70,6 +71,7 @@ router.get('/google/callback', handleGoogleCallback);
 
 // Session & User Endpoints
 router.get('/me', requireAuth, getCurrentUser);
+router.get('/socket-token', requireAuth, getSocketToken);
 router.post('/logout', requireAuth, logout);
 
 export default router;
