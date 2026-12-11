@@ -8,6 +8,7 @@ import { ConversationItem, AuthorSummary, UserProfile } from '@ruet/shared';
 import { getChatSocket } from '../../lib/socket';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useAuth } from '../../context/AuthContext';
+import { resolveMediaUrl } from '../../lib/media';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 
@@ -535,8 +536,9 @@ export default function MessagesListPage() {
                 <div style={{ position: 'relative', flexShrink: 0 }}>
                   {other?.profilePictureUrl ? (
                     <img
-                      src={other.profilePictureUrl}
+                      src={resolveMediaUrl(other.profilePictureUrl)}
                       alt={displayName}
+                      crossOrigin="use-credentials"
                       style={{
                         width: '48px',
                         height: '48px',
@@ -948,8 +950,9 @@ export default function MessagesListPage() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                         {student.profilePictureUrl ? (
                           <img
-                            src={student.profilePictureUrl}
+                            src={resolveMediaUrl(student.profilePictureUrl)}
                             alt={student.displayName}
+                            crossOrigin="use-credentials"
                             style={{
                               width: '38px',
                               height: '38px',

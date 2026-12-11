@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Shield, ShieldAlert, CheckCircle2, AlertTriangle, Trash2, Check, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { resolveMediaUrl } from '../lib/media';
 import { getChatSocket } from '../lib/socket';
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
@@ -615,7 +616,7 @@ export function ModerationDashboard() {
                           {report.targetContent.images.map((img, idx) => (
                             <img
                               key={idx}
-                              src={img.url}
+                              src={resolveMediaUrl(img.url)}
                               alt={img.altText || 'Reported image attachment'}
                               crossOrigin="use-credentials"
                               style={{

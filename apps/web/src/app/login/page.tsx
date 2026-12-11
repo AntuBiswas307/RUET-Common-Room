@@ -8,8 +8,8 @@ import { isValidRuetEmail } from '@ruet/shared';
 import { useAuth } from '../../context/AuthContext';
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
-const BACKEND_HOST = (process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:4000').replace(/\/$/, '');
-// Guarantees destination is http://localhost:4000/api/auth/google with no duplicated /api
+const BACKEND_HOST = (process.env.NEXT_PUBLIC_SOCKET_URL || API_BASE.replace(/\/api$/, '')).replace(/\/$/, '');
+// Guarantees destination resolves to <BACKEND_HOST>/api/auth/google with no duplicated /api
 const GOOGLE_AUTH_URL = `${BACKEND_HOST}/api/auth/google`;
 
 function LoginForm() {

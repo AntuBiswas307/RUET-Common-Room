@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { MessageSquare, Check, CheckCheck } from 'lucide-react';
 import { ChatMessageItem, ConversationItem, AuthorSummary, UserProfile, CONTENT_LIMITS } from '@ruet/shared';
 import { getChatSocket } from '../../../lib/socket';
+import { resolveMediaUrl } from '../../../lib/media';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 
@@ -364,8 +365,9 @@ export default function IndividualChatPage({ params }: ChatPageProps) {
                 <Link href={`/profile/${otherParticipant.id}`} title={`View ${otherDisplayName}'s profile`}>
                   {otherParticipant.profilePictureUrl ? (
                     <img
-                      src={otherParticipant.profilePictureUrl}
+                      src={resolveMediaUrl(otherParticipant.profilePictureUrl)}
                       alt={otherDisplayName}
+                      crossOrigin="use-credentials"
                       style={{
                         width: '40px',
                         height: '40px',
@@ -565,8 +567,9 @@ export default function IndividualChatPage({ params }: ChatPageProps) {
                       <div style={{ flexShrink: 0, marginBottom: '2px' }}>
                         {msg.sender?.profilePictureUrl || otherParticipant?.profilePictureUrl ? (
                           <img
-                            src={msg.sender?.profilePictureUrl || otherParticipant?.profilePictureUrl}
+                            src={resolveMediaUrl(msg.sender?.profilePictureUrl || otherParticipant?.profilePictureUrl)}
                             alt={senderName}
+                            crossOrigin="use-credentials"
                             style={{
                               width: '28px',
                               height: '28px',

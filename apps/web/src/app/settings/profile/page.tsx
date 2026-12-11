@@ -8,6 +8,7 @@ import imageCompression from 'browser-image-compression';
 import { UserProfile, checkPasswordRules } from '@ruet/shared';
 import { useAuth } from '../../../context/AuthContext';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
+import { resolveMediaUrl } from '../../../lib/media';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 
@@ -204,7 +205,7 @@ export default function ProfileSettingsPage() {
         throw new Error(uploadJson.error?.message || uploadJson.message || 'Avatar upload failed.');
       }
 
-      const uploadedUrl = uploadJson.data?.url || uploadJson.data?.image?.url;
+      const uploadedUrl = resolveMediaUrl(uploadJson.data?.url || uploadJson.data?.image?.url);
       if (!uploadedUrl) {
         throw new Error('Could not update profile picture. Please try again.');
       }
@@ -487,9 +488,10 @@ export default function ProfileSettingsPage() {
             >
               {user?.profilePictureUrl && !imageError ? (
                 <img
-                  src={user.profilePictureUrl}
+                  src={resolveMediaUrl(user.profilePictureUrl)}
                   alt={user.displayName || 'Student Avatar'}
                   id="avatar-preview-img"
+                  crossOrigin="use-credentials"
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   onError={() => setImageError(true)}
                 />

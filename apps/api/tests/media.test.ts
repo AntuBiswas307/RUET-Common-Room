@@ -504,4 +504,41 @@ describe('Media Upload & Private Blob API', () => {
       );
     });
   });
+
+  describe('resolveServerUrl (Production & Local Media Origin Resolution)', () => {
+    it('resolves SERVER_URL -> API_URL -> RENDER_EXTERNAL_URL -> requestOrigin -> localhost', () => {
+      const prevServerUrl = process.env.SERVER_URL;
+      const prevApiUrl = process.env.API_URL;
+      const prevRenderUrl = process.env.RENDER_EXTERNAL_URL;
+
+      try {
+        delete process.env.SERVER_URL;
+        delete process.env.API_URL;
+        delete process.env.RENDER_EXTERNAL_URL;
+
+        expect(blobService.resolveServerUrl()).toBe('http://localhost:4000');
+        expect(blobService.resolveServerUrl('https://ruet-common-room.onrender.com/')).toBe(
+          'https://ruet-common-room.onrender.com'
+        );
+
+        process.env.RENDER_EXTERNAL_URL = 'https://ruet-common-room.onrender.com/';
+        expect(blobService.resolveServerUrl('http://127.0.0.1:4000')).toBe(
+          'https://ruet-common-room.onrender.com'
+        );
+
+        process.env.API_URL = 'https://api.ruet.example.com/api/';
+        expect(blobService.resolveServerUrl()).toBe('https://api.ruet.example.com');
+
+        process.env.SERVER_URL = 'https://custom-media.ruet.example.com/';
+        expect(blobService.resolveServerUrl()).toBe('https://custom-media.ruet.example.com');
+      } finally {
+        if (prevServerUrl !== undefined) process.env.SERVER_URL = prevServerUrl;
+        else delete process.env.SERVER_URL;
+        if (prevApiUrl !== undefined) process.env.API_URL = prevApiUrl;
+        else delete process.env.API_URL;
+        if (prevRenderUrl !== undefined) process.env.RENDER_EXTERNAL_URL = prevRenderUrl;
+        else delete process.env.RENDER_EXTERNAL_URL;
+      }
+    });
+  });
 });

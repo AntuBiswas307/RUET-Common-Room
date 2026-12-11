@@ -12,6 +12,28 @@ export interface UploadResult {
 }
 
 /**
+ * Resolves the public origin for generating `/api/media/file` proxy URLs.
+ * Priority: SERVER_URL -> API_URL -> RENDER_EXTERNAL_URL -> incoming requestOrigin -> localhost fallback.
+ */
+export function resolveServerUrl(requestOrigin?: string): string {
+  const candidates = [
+    process.env.SERVER_URL,
+    process.env.API_URL,
+    process.env.RENDER_EXTERNAL_URL,
+    requestOrigin,
+  ];
+
+  for (const raw of candidates) {
+    const trimmed = raw?.trim().replace(/\/+$/, '');
+    if (trimmed) {
+      return trimmed.replace(/\/api$/, '');
+    }
+  }
+
+  return 'http://localhost:4000';
+}
+
+/**
  * Uploads an image to Vercel Blob store using the configured BLOB_READ_WRITE_TOKEN.
  * Explicitly uses access: 'private' to adhere to the private store security requirements.
  * Never exposes the token to client browsers.
@@ -21,6 +43,7 @@ export async function uploadImageToBlob(params: {
   contentType: string;
   originalFilename?: string;
   folder?: 'posts' | 'avatars' | 'chat';
+  requestOrigin?: string;
 }): Promise<UploadResult> {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) {
@@ -31,7 +54,7 @@ export async function uploadImageToBlob(params: {
     );
   }
 
-  const { buffer, contentType, folder = 'posts' } = params;
+  const { buffer, contentType, folder = 'posts', requestOrigin } = params;
 
   if (!IMAGE_UPLOAD_LIMITS.SUPPORTED_MIME_TYPES.includes(contentType)) {
     throw new AppError(
@@ -66,7 +89,7 @@ export async function uploadImageToBlob(params: {
       addRandomSuffix: false,
     });
 
-    const serverUrl = process.env.SERVER_URL || 'http://localhost:4000';
+    const serverUrl = resolveServerUrl(requestOrigin);
     const proxyUrl = `${serverUrl}/api/media/file?pathname=${encodeURIComponent(blob.pathname)}`;
 
     return {

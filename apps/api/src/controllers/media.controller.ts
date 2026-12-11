@@ -63,11 +63,17 @@ export async function uploadMedia(
       throw new AppError('No image file or data provided. Please attach an image.', 400, 'MISSING_MEDIA_DATA');
     }
 
+    const forwardedProto = req.get('x-forwarded-proto')?.split(',')[0]?.trim();
+    const protocol = forwardedProto || req.protocol || 'http';
+    const host = req.get('x-forwarded-host')?.split(',')[0]?.trim() || req.get('host');
+    const requestOrigin = host ? `${protocol}://${host}` : undefined;
+
     const result = await uploadImageToBlob({
       buffer,
       contentType,
       originalFilename,
       folder,
+      requestOrigin,
     });
 
     // Create MongoDB Media ownership record

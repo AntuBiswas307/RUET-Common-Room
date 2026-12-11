@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ShieldCheck, MessageSquare } from 'lucide-react';
 import { UserProfile } from '@ruet/shared';
+import { resolveMediaUrl } from '../../../lib/media';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 
@@ -160,8 +161,9 @@ export default function StudentProfilePage({ params }: ProfilePageProps) {
             >
               {profile.profilePictureUrl ? (
                 <img
-                  src={profile.profilePictureUrl}
+                  src={resolveMediaUrl(profile.profilePictureUrl)}
                   alt={profile.displayName}
+                  crossOrigin="use-credentials"
                   style={{
                     width: '90px',
                     height: '90px',

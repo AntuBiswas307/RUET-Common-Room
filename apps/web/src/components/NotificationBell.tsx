@@ -7,6 +7,7 @@ import { NotificationItem } from '@ruet/shared';
 import { getChatSocket } from '../lib/socket';
 import { ConfirmDialog } from './ConfirmDialog';
 import { useAuth } from '../context/AuthContext';
+import { resolveMediaUrl } from '../lib/media';
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
 
@@ -514,8 +515,9 @@ export function NotificationBell({ userId }: { userId: string }) {
                     </div>
                   ) : n.actor?.profilePictureUrl ? (
                     <img
-                      src={n.actor.profilePictureUrl}
+                      src={resolveMediaUrl(n.actor.profilePictureUrl)}
                       alt={n.actor.displayName}
+                      crossOrigin="use-credentials"
                       style={{
                         width: '32px',
                         height: '32px',

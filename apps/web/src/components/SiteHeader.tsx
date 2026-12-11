@@ -9,6 +9,7 @@ import { NotificationBell } from './NotificationBell';
 import { AdminReportsNav } from './AdminReportsNav';
 import { ThemeToggle } from './ThemeToggle';
 import { getChatSocket } from '../lib/socket';
+import { resolveMediaUrl } from '../lib/media';
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -188,7 +189,7 @@ export function SiteHeader() {
                   >
                     {user.profilePictureUrl && !imageError ? (
                       <img
-                        src={user.profilePictureUrl}
+                        src={resolveMediaUrl(user.profilePictureUrl)}
                         alt={user.displayName || 'Profile'}
                         onError={() => setImageError(true)}
                         crossOrigin="use-credentials"

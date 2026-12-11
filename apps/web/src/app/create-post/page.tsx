@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ImagePlus, AlertTriangle, X } from 'lucide-react';
 import { POST_CATEGORIES, CONTENT_LIMITS } from '@ruet/shared';
 import { useAuth } from '../../context/AuthContext';
+import { resolveMediaUrl } from '../../lib/media';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 
@@ -61,8 +62,8 @@ export default function CreatePostPage() {
         throw new Error(errorMsg);
       }
 
-      const uploadedUrl = data.data?.url || data.data?.image?.url;
       const uploadedPathname = data.data?.pathname || data.data?.image?.pathname;
+      const uploadedUrl = resolveMediaUrl(data.data?.url || data.data?.image?.url, uploadedPathname);
       const contentType = data.data?.contentType || data.data?.image?.contentType || file.type || 'image/jpeg';
       const sizeBytes = data.data?.sizeBytes || data.data?.image?.sizeBytes || file.size;
 
@@ -304,7 +305,7 @@ export default function CreatePostPage() {
                   >
                     {!img.loadFailed ? (
                       <img
-                        src={img.url}
+                        src={resolveMediaUrl(img.url, img.pathname)}
                         alt={img.altText || 'Attached media'}
                         crossOrigin="use-credentials"
                         onError={() => {

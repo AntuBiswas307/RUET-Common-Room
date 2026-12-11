@@ -40,6 +40,7 @@ import { POST_CATEGORIES, UserProfile } from '@ruet/shared';
 import { useAuth } from '../../context/AuthContext';
 import { ReportModal } from '../../components/ReportModal';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { resolveMediaUrl } from '../../lib/media';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 
@@ -753,8 +754,8 @@ function FeedPageContent() {
         throw new Error(data.error?.message || data.message || 'Image upload failed.');
       }
 
-      const uploadedUrl = data.data?.url || data.data?.image?.url;
       const uploadedPathname = data.data?.pathname || data.data?.image?.pathname;
+      const uploadedUrl = resolveMediaUrl(data.data?.url || data.data?.image?.url, uploadedPathname);
       const contentType = data.data?.contentType || data.data?.image?.contentType || file.type || 'image/jpeg';
       const sizeBytes = data.data?.sizeBytes || data.data?.image?.sizeBytes || file.size;
 
@@ -1422,9 +1423,10 @@ function FeedPageContent() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
             {currentUser.profilePictureUrl ? (
               <img
-                src={currentUser.profilePictureUrl}
+                src={resolveMediaUrl(currentUser.profilePictureUrl)}
                 alt={currentUser.displayName}
                 id="user-nav-avatar"
+                crossOrigin="use-credentials"
                 style={{
                   width: '50px',
                   height: '50px',
@@ -1877,9 +1879,10 @@ function FeedPageContent() {
                         <Link href={`/profile/${post.author.id}`} title={`View ${post.author.displayName}'s profile`}>
                           {post.author.profilePictureUrl ? (
                             <img
-                              src={post.author.profilePictureUrl}
+                              src={resolveMediaUrl(post.author.profilePictureUrl)}
                               alt={post.author.displayName}
                               className="post-author-avatar"
+                              crossOrigin="use-credentials"
                               style={{
                                 width: '38px',
                                 height: '38px',
@@ -2165,7 +2168,7 @@ function FeedPageContent() {
                                 }}
                               >
                                 <img
-                                  src={img.url}
+                                  src={resolveMediaUrl(img.url, img.pathname)}
                                   alt={img.altText || 'Attached thumbnail'}
                                   crossOrigin="use-credentials"
                                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
@@ -2287,7 +2290,7 @@ function FeedPageContent() {
                             <button
                               key={i}
                               type="button"
-                              onClick={() => setLightboxImage({ url: img.url, altText: img.altText })}
+                              onClick={() => setLightboxImage({ url: resolveMediaUrl(img.url, img.pathname), altText: img.altText })}
                               aria-label={img.altText ? `View image: ${img.altText}` : 'View full-size image'}
                               style={{
                                 display: 'block',
@@ -2303,7 +2306,7 @@ function FeedPageContent() {
                               }}
                             >
                               <img
-                                src={img.url}
+                                src={resolveMediaUrl(img.url, img.pathname)}
                                 alt={img.altText || 'Post image'}
                                 crossOrigin="use-credentials"
                                 style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
@@ -2574,9 +2577,10 @@ function FeedPageContent() {
                                       <Link href={`/profile/${comment.author.id}`} title={`View ${comment.author.displayName}'s profile`}>
                                         {comment.author.profilePictureUrl ? (
                                           <img
-                                            src={comment.author.profilePictureUrl}
+                                            src={resolveMediaUrl(comment.author.profilePictureUrl)}
                                             alt={comment.author.displayName}
                                             className="comment-author-avatar"
+                                            crossOrigin="use-credentials"
                                             style={{
                                               width: '26px',
                                               height: '26px',
@@ -3065,9 +3069,10 @@ function FeedPageContent() {
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
                                               {!reply.author.isAnonymous && reply.author.profilePictureUrl ? (
                                                 <img
-                                                  src={reply.author.profilePictureUrl}
+                                                  src={resolveMediaUrl(reply.author.profilePictureUrl)}
                                                   alt={reply.author.displayName}
                                                   className="reply-author-avatar"
+                                                  crossOrigin="use-credentials"
                                                   style={{
                                                     width: '22px',
                                                     height: '22px',
@@ -3409,7 +3414,7 @@ function FeedPageContent() {
             </button>
 
             <img
-              src={lightboxImage.url}
+              src={resolveMediaUrl(lightboxImage.url)}
               alt={lightboxImage.altText || 'Post image preview'}
               crossOrigin="use-credentials"
               style={{
