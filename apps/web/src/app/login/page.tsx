@@ -75,13 +75,18 @@ function LoginForm() {
         return;
       }
 
-      if (data.data?.user) {
-        setUser(data.data.user);
+      const verifiedUser = await checkAuth({ force: true });
+      if (!verifiedUser) {
+        setUser(null);
+        setError(
+          'Signed in, but your browser could not verify the session cookie. Please ensure cookies are enabled for this site and try again.'
+        );
+        return;
       }
-      const verifiedUser = await checkAuth();
+
       showAuthNotice({
         title: 'Signed in successfully.',
-        description: `Welcome back, ${verifiedUser?.displayName || data.data?.user?.displayName || 'RUETian'}!`,
+        description: `Welcome back, ${verifiedUser.displayName || data.data?.user?.displayName || 'RUETian'}!`,
       });
       router.push('/feed');
     } catch (err: any) {

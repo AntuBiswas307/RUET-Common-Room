@@ -18,7 +18,7 @@ import {
   deleteNotificationsForComments,
 } from '../services/notification.service';
 import { generateGoogleAuthUrl, exchangeCodeAndVerifyGoogleUser } from '../services/oauth';
-import { AUTH_COOKIE_NAME, getAuthCookieOptions, AuthRequest } from '../middleware/auth';
+import { AUTH_COOKIE_NAME, getAuthCookieOptions, getClearAuthCookieOptions, AuthRequest } from '../middleware/auth';
 import { AppError } from '../middleware/errorHandler';
 import { extractMediaBlobPathname } from './profile.controller';
 import { OTP_CONFIG, normalizeRuetEmail, isValidRuetEmail, USER_ROLES, checkPasswordRules } from '@ruet/shared';
@@ -1370,7 +1370,7 @@ export async function deleteAccount(
     await EmailOtp.deleteMany({ email: user.email });
 
     // 7. Revoke active session
-    res.clearCookie(AUTH_COOKIE_NAME, { path: '/' });
+    res.clearCookie(AUTH_COOKIE_NAME, getClearAuthCookieOptions());
 
     // 8. Delete user record permanently
     await User.findByIdAndDelete(user._id);
@@ -1388,7 +1388,7 @@ export async function deleteAccount(
  * Logs out user by clearing the HttpOnly session cookie.
  */
 export function logout(_req: Request, res: Response): void {
-  res.clearCookie(AUTH_COOKIE_NAME, { path: '/' });
+  res.clearCookie(AUTH_COOKIE_NAME, getClearAuthCookieOptions());
   res.status(200).json({
     success: true,
     message: 'Signed out successfully.',

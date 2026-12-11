@@ -212,5 +212,48 @@ describe('Authentication API — Email OTP & Session', () => {
       const clearedCookie = cookies?.find((c: string) => c.startsWith('ruet_session=;'));
       expect(clearedCookie).toBeDefined();
     });
+
+    it('POST /api/auth/logout should include HttpOnly, Secure, and SameSite=None when NODE_ENV is production', async () => {
+      const prevNodeEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'production';
+      try {
+        const res = await request(app)
+          .post('/api/auth/logout')
+          .set('Cookie', [authCookie]);
+
+        expect(res.status).toBe(200);
+        const cookies = res.headers['set-cookie'] as string[] | undefined;
+        const clearedCookie = cookies?.find((c: string) => c.startsWith('ruet_session=;'));
+        expect(clearedCookie).toBeDefined();
+        expect(clearedCookie).toContain('Path=/');
+        expect(clearedCookie).toContain('HttpOnly');
+        expect(clearedCookie).toContain('Secure');
+        expect(clearedCookie).toContain('SameSite=None');
+        expect(clearedCookie).toContain('Expires=Thu, 01 Jan 1970 00:00:00 GMT');
+      } finally {
+        process.env.NODE_ENV = prevNodeEnv;
+      }
+    });
+
+    it('POST /api/auth/logout should keep SameSite=Lax and omit Secure in development', async () => {
+      const prevNodeEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'development';
+      try {
+        const res = await request(app)
+          .post('/api/auth/logout')
+          .set('Cookie', [authCookie]);
+
+        expect(res.status).toBe(200);
+        const cookies = res.headers['set-cookie'] as string[] | undefined;
+        const clearedCookie = cookies?.find((c: string) => c.startsWith('ruet_session=;'));
+        expect(clearedCookie).toBeDefined();
+        expect(clearedCookie).toContain('Path=/');
+        expect(clearedCookie).toContain('HttpOnly');
+        expect(clearedCookie).toContain('SameSite=Lax');
+        expect(clearedCookie).not.toContain('Secure');
+      } finally {
+        process.env.NODE_ENV = prevNodeEnv;
+      }
+    });
   });
 });

@@ -31,6 +31,15 @@ export function getAuthCookieOptions() {
 }
 
 /**
+ * Returns cookie settings for clearing `ruet_session`, matching the attributes used when
+ * setting it (without `maxAge`) so cross-origin browsers accept the cleared cookie.
+ */
+export function getClearAuthCookieOptions() {
+  const { maxAge: _maxAge, ...clearOptions } = getAuthCookieOptions();
+  return clearOptions;
+}
+
+/**
  * Authenticates requests via signed HttpOnly cookie or Authorization Bearer header.
  */
 export async function requireAuth(

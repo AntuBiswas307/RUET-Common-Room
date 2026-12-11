@@ -36,7 +36,7 @@ import {
   PanelLeftOpen,
   SlidersHorizontal,
 } from 'lucide-react';
-import { POST_CATEGORIES, UserProfile } from '@ruet/shared';
+import { POST_CATEGORIES } from '@ruet/shared';
 import { useAuth } from '../../context/AuthContext';
 import { ReportModal } from '../../components/ReportModal';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -148,18 +148,14 @@ function FeedPageContent() {
   const targetReplyId = searchParams?.get('reply');
   const categoryQueryParam = searchParams?.get('category');
 
-  const { user: authUser, loading: authLoading, logout, checkAuth } = useAuth();
-  const [currentUser, setCurrentUser] = useState<UserProfile | null>(authUser);
-  const [loading, setLoading] = useState(authLoading);
+  const { user: currentUser, loading, setUser, logout } = useAuth();
 
   // Derived authorization & reporting permission:
   // Role is strictly verified from server session.
   // Super Admin can NEVER report content (moderators review/resolve reports, ordinary students report).
   // Also protects against briefly displaying report buttons while session/role is resolving.
-  const isAuthResolving = authLoading || loading;
-  const effectiveUser = currentUser || authUser;
-  const isSuperAdmin = effectiveUser?.role === 'superadmin';
-  const canReportContent = !isAuthResolving && Boolean(effectiveUser) && !isSuperAdmin;
+  const isSuperAdmin = currentUser?.role === 'superadmin';
+  const canReportContent = !loading && Boolean(currentUser) && !isSuperAdmin;
 
   // Targeted navigation & highlighting state
   const [highlightedItemId, setHighlightedItemId] = useState<string | null>(null);
@@ -256,12 +252,6 @@ function FeedPageContent() {
       }
     }
   }, [lightboxImage]);
-
-  // Sync session from AuthContext
-  useEffect(() => {
-    setCurrentUser(authUser);
-    setLoading(authLoading);
-  }, [authUser, authLoading]);
 
   // Hydrate persisted sidebar collapsed state
   useEffect(() => {
@@ -611,7 +601,7 @@ function FeedPageContent() {
       });
 
       if (res.status === 401) {
-        setCurrentUser(null);
+        setUser(null);
         router.push('/login');
         return;
       }
